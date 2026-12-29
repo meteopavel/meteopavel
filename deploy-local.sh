@@ -2,11 +2,13 @@
 set -euo pipefail
 
 NON_INTERACTIVE=false
+NO_CDN=false
 COMMIT_MESSAGE_ARG=''
 args=("$@")
 for ((i=0; i<${#args[@]}; i++)); do
   case "${args[$i]}" in
     --non-interactive) NON_INTERACTIVE=true ;;
+    --no-cdn) NO_CDN=true ;;
     --message|-m) COMMIT_MESSAGE_ARG="${args[$((i+1))]}"; i=$((i+1)) ;;
   esac
 done
@@ -166,6 +168,11 @@ SHARED_SSH_USER="$(get_env "SHARED_SSH_USER" "$ENV_FILE")"
 SHARED_SSH_HOST="$(get_env "SHARED_SSH_HOST" "$ENV_FILE")"
 SHARED_SSH_PATH="$(get_env "SHARED_SSH_PATH" "$ENV_FILE")"
 CDN_URL="$(get_env "CDN_URL" "$ENV_FILE")"
+# --no-cdn: собрать статику с относительными путями, даже если CDN_URL задан
+# (например, когда бакет хранилища недоступен).
+if [[ "${NO_CDN}" == true ]]; then
+  CDN_URL=''
+fi
 
 require_env "ARCHIVE_PASSWORD" "$ARCHIVE_PASSWORD"
 require_env "SECURE_RSYNC_USER" "$SECURE_RSYNC_USER"
